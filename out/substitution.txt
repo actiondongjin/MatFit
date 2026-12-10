@@ -1,0 +1,52 @@
+대체 쌍을 인식한 리뷰     33,137 / 493,572
+  그중 결과까지 판정      2,052  (6.2%)
+  결과를 안 쓴 리뷰       31,085  ← 규칙 기반의 한계. LLM 추출로 회수할 대상
+  success      1,895  ( 92.3%)
+  partial        110  (  5.4%)
+  fail            47  (  2.3%)
+
+전체 성공률(성공=1, 부분=0.5)  0.950
+
+무엇을 무엇으로 바꿨는지까지 잡힌 리뷰  2,052
+
+── 잘 통하는 대체 (사례 5건 이상) ──
+             bacon → ham              1.00  [0.57, 1.00]  n=5
+              beef → chicken          1.00  [0.72, 1.00]  n=10
+       bread flour → flour            1.00  [0.65, 1.00]  n=7
+       brown sugar → splenda          1.00  [0.61, 1.00]  n=6
+        cornstarch → flour            1.00  [0.77, 1.00]  n=13
+             cream → buttermilk       1.00  [0.57, 1.00]  n=5
+            butter → canola oil       1.00  [0.72, 1.00]  n=10
+            butter → egg              1.00  [0.61, 1.00]  n=6
+            butter → milk             1.00  [0.57, 1.00]  n=5
+           cheddar → cheese           1.00  [0.70, 1.00]  n=9
+           chicken → ground turkey    1.00  [0.57, 1.00]  n=5
+           cheddar → mozzarella       1.00  [0.57, 1.00]  n=5
+
+── 잘 안 통하는 대체 ──
+        sour cream → greek yogurt     0.80  [0.49, 0.94]  n=10
+              feta → cheese           0.80  [0.38, 0.96]  n=5
+              beef → turkey           0.80  [0.38, 0.96]  n=5
+          cilantro → parsley          0.81  [0.47, 0.95]  n=8
+       brown sugar → sugar            0.82  [0.52, 0.95]  n=11
+             honey → agave            0.83  [0.44, 0.97]  n=6
+           splenda → sugar            0.83  [0.44, 0.97]  n=6
+             water → milk             0.83  [0.65, 0.93]  n=27
+
+── 가장 자주 대체되는 재료 ──
+  sugar                  215
+  butter                 190
+  cream                  116
+  oil                    100
+  milk                    99
+  water                   86
+  sour cream              61
+  buttermilk              57
+  chicken                 54
+  shortening              50
+
+── 리뷰어 낙관 편향 ──
+  대체를 3번 이상 보고한 리뷰어  79명
+  평균 성공률 0.944 · 표준편차 0.116
+  항상 성공했다고 쓰는 사람 59명, 절반 이하 2명
+  → 표준편차가 크면, 성공률도 리뷰어 보정이 필요하다는 뜻

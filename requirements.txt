@@ -1,0 +1,15 @@
+# 분석 · 모델링
+pandas
+numpy
+scipy
+scikit-learn
+gensim          # Word2Vec 재료 벡터 · Item2Vec 행동 벡터 (13단계)
+xgboost         # 분류 모델 비교 (22단계)
+lightgbm        # 분류 모델 비교 (22단계)
+shap            # 모델 해석 (23단계)
+matplotlib
+
+# 이전 데모 (선택) — 최종 웹 서비스(web_server.py)에는 필요 없음
+streamlit       # app.py, demo_app.py
+openai          # LLM 라벨링(02 --mode llm, 07, 08) · ai_helper.py (선택)
+anthropic       # LLM 라벨링 (선택)

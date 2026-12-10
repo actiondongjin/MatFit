@@ -1,0 +1,30 @@
+# 비밀 정보 — 절대 커밋하지 않음
+.env
+
+# 원본 데이터 (Kaggle 라이선스: Data files © Original Authors → 재배포하지 않음)
+data/*
+!data/README.md
+
+# 전처리 결과: 용량이 크거나(최대 339MB) 리뷰 원문이 들어 있어 제외하고,
+# 원문이 없는 요약 결과 · 그림 · 웹에 필요한 작은 표만 올린다.
+out/*
+!out/*.txt
+!out/fig_*.png
+!out/substitute_pairs.csv
+!out/effect.csv
+!out/penalty.csv
+!out/w2v_eval.csv
+!out/taste_models_summary.csv
+!out/taste_final_eval.csv
+out/target_quotes.txt
+out/ai_cache/
+out/profiles/
+models/
+
+# 파이썬 · OS
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+.ipynb_checkpoints/

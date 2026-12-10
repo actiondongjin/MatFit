@@ -1,0 +1,85 @@
+══════════════════════════════════════════════════════════════════════════════
+Word2Vec + 코사인 유사도 추천
+══════════════════════════════════════════════════════════════════════════════
+레시피 231,637 · 리뷰 1,132,367 · 학습 리뷰 1,127,367 · 테스트 사용자 5,000
+재료 어휘 8,010개 · 재료 벡터가 있는 레시피 231,637
+행동 문장(사용자) 52,364 · 행동 벡터가 있는 레시피 77,041 (33.3%)
+평균 “싱겁다” 비율 1.37%
+
+── 맛 만족도 (맛 축별 JAR: 딱 적당 · 부족 · 과함) ──
+  짠맛     라벨    8,259건 · 딱 적당   8.7% · 싱겁다  15.1% · 너무 짜다  76.3%
+  단맛     라벨   24,849건 · 딱 적당  33.8% · 덜 달다   5.9% · 너무 달다  60.4%
+  기름짐    라벨    7,563건 · 딱 적당   9.0% · 밋밋하다   8.7% · 느끼하다  82.3%
+  촉촉함    라벨   87,974건 · 딱 적당  76.4% · 질척하다  14.9% · 퍽퍽하다   8.7%
+
+── 재료 벡터 확인 (가장 가까운 재료) ──
+  soy_sauce      → light_soy_sauce(0.87), low_sodium_soy_sauce(0.84), reduced_sodium_soy_sauce(0.84), japanese_soy_sauce(0.79), soya_sauce(0.79), kikkoman_soy_sauce(0.77)
+  curry_powder   → curry(0.81), madras_curry_powder(0.77), mild_curry_powder(0.77), mild_curry_paste(0.71), curry_paste(0.70), mango_chutney(0.64)
+  salt           → sea_salt(0.75), kosher_salt(0.74), coarse_salt(0.69), cucuzza(0.58), stone-ground_white_cornmeal(0.56), table_salt(0.54)
+  peanut_butter  → smooth_peanut_butter(0.91), creamy_peanut_butter(0.90), chunky_peanut_butter(0.89), crunchy_peanut_butter(0.85), natural-style_peanut_butter(0.77), reduced-fat_peanut_butter(0.74)
+  basil          → sweet_basil(0.77), basil_leaves(0.71), italian_seasoning(0.68), lasagna_sheet(0.67), marjoram(0.67), fresh_basil(0.67)
+  lemon_juice    → fresh_lemon_juice(0.86), lemon,_juice_of(0.81), lemons,_juice_of(0.72), lemon(0.63), lemon,_juice_and_zest_of(0.59), lemons(0.58)
+
+── 평가: 마지막 고평가 레시피 1개 + 오답 99개 중 상위 10 안에 드나 ──
+  균등 = 오답을 균등하게 뽑음 (리뷰 1~2건짜리 오답이 대부분 → 인기순이 유리)
+  인기 = 오답을 리뷰 수에 비례해 뽑음 (인기 레시피끼리 겨룸 → 취향을 맞혔는지)
+방법              균등 Hit    균등 NDCG    인기 Hit    인기 NDCG   (무작위 기대 Hit@10 = 0.10)
+무작위              0.096      0.044     0.099      0.046
+인기순              0.622      0.442     0.162      0.075
+별점순              0.329      0.193     0.131      0.059
+재료벡터             0.225      0.115     0.205      0.103
+행동벡터             0.291      0.137     0.161      0.078
+혼합               0.282      0.151     0.217      0.104
+혼합+인기            0.616      0.430     0.211      0.101
+최종(취향+인기)        0.631      0.452     0.204      0.097
+(평가 사용자 5,000명 · 혼합 = 행동 50% + 재료 50%)
+
+── 비슷한 레시피 예시 (혼합 벡터) ──
+기준: broiled tilapia with thai coconut  curry sauce (id 116882)
+   2.90  easy thai coconut shrimp and rice  (리뷰 6)
+   2.83  curried fish stew  goan style  (리뷰 4)
+   2.80  pad thai  thai stir fried noodles  (리뷰 35)
+   2.78  filipino tinola  (리뷰 8)
+   2.77  shrimp in yellow curry  gang lueng goong  (리뷰 3)
+   2.72  thai style tilapia with coconut curry broth  (리뷰 9)
+   2.70  marinated chicken breast with coconut curry sauce  (리뷰 5)
+   2.67  cheesecake factory bang bang chicken and shrimp by todd wilbur  (리뷰 13)
+
+══════════════════════════════════════════════════════════════════════════════
+데모 추천 · 사용자 698227
+══════════════════════════════════════════════════════════════════════════════
+히스토리 (최근 10개):
+  ★★★★★  white fish in herbed butter
+  ★★★★★  cheesecake factory cheesecake
+  ★★★★★  cheesecake factory key lime cheesecake  my version
+  ★★★★★  good eats roast turkey
+  ★★★★★  pasta with sausage  tomatoes  and cream
+  ★★★★★  copycat mc donald s hamburgers cheeseburgers
+  ★★★★★  french toast ii
+  ★★★★★  fannie farmer s classic baked macaroni   cheese
+조건: 검색 'cookie' · 당 ≤ 17g · 리뷰 3건 이상
+조건 통과 후보 2,388개
+순위: 취향(행동 25%) + λ1.0 × 인기도 · 맛 만족도는 표시용 (단맛 · 재료 이웃에서 빌려 온 값)
+
+순위       나트륨     당  kcal    별점    리뷰    맛적당     바꾸면 적당  레시피  ← 비슷한 기록
+1      138mg   13g   111  4.74   652    40%        39%  fudge crinkles  a great 4 ingredient cake mix cookie  ← cheesecake factory key lime cheesecake  my version
+2       69mg   12g   123  4.29   212    54%        26%  grandma s soft sugar cookies  ← cheesecake factory cheesecake
+          대체 제안: white sugar → splenda (성공 1.00, 10건)
+3       46mg    7g   111  4.76   315    48%        28%  uncle bill s whipped shortbread cookies  ← cheesecake factory cheesecake
+4       69mg   16g    93  4.58   184    37%          -  vanishing oatmeal raisin cookies  ← cheesecake factory cheesecake
+          대체 제안: brown sugar → splenda (성공 1.00, 6건)
+5       46mg   17g    99  4.76   235    24%        36%  white chocolate chip cranberry oatmeal cookies  ← cheesecake factory cheesecake
+          대체 제안: sugar → splenda (성공 0.97, 164건)
+6       92mg   16g   156  4.47   149    58%        22%  eloise s easy sugar cookies  ← cheesecake factory cheesecake
+7        0mg    6g    66  4.80   193    71%        61%  world s best butter cookies  ← cheesecake factory key lime cheesecake  my version
+8       92mg   14g    88  4.84   135    51%        54%  soft  spicy  heavenly ginger cookies  ← french toast ii
+          대체 제안: white sugar → splenda (성공 1.00, 10건)
+9       23mg   16g   106  4.62    92    74%        36%  vanilla sugar cookies  ← cheesecake factory cheesecake
+          대체 제안: sugar → splenda (성공 0.97, 164건)
+10     184mg   14g   134  4.05   135    51%        43%  jello cookies  ← cheesecake factory cheesecake
+          대체 제안: sugar → splenda (성공 0.97, 164건)
+  맛적당 = 고른 제약의 맛 축에서 '딱 적당' 비율 · 바꾸면 적당 = 설탕 줄임 시 맛이 적당할 확률 (14단계, 라벨 3건 이상 레시피)
+
+(비교) 히스토리 없이 같은 조건 상위 5: fudge crinkles  a great 4 ingredient cake mix cookie / uncle bill s whipped shortbread cookies / white chocolate chip cranberry oatmeal cookies / grandma s soft sugar cookies / world s best butter cookies
+
+소요 291초

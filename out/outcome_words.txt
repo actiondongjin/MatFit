@@ -1,0 +1,61 @@
+════════════════════════════════════════════════════════════════════════════════
+정답(y) 단어 확인 — '줄였다' 표현 뒤 문장에 실제로 어떤 단어가 나오나
+════════════════════════════════════════════════════════════════════════════════
+
+── 소금 줄임 · 줄였다는 리뷰 5,728건 · 그중 뒤 문장에서 결과를 읽은 리뷰 556건 (10%) ──
+  후보 결과 단어 (뒤 문장에 나온 리뷰 비율)
+    dry (퍽퍽)                                 2.1%  (121건)
+    moist (촉촉)                               3.9%  (223건)
+    greasy · oily (기름짐)                      0.8%  (44건)
+    bland (밍밍)                               0.5%  (31건)
+    rich · creamy (풍미)                       1.3%  (75건)
+    flavor · flavorful                       9.0%  (514건)
+    sweet (단)                                2.7%  (153건)
+    salty (짠)                                7.6%  (437건)
+    texture (식감)                             1.5%  (86건)
+    didn't miss · couldn't tell (차이 없음)      0.7%  (40건)
+  많이 나온 단어 30개: thanks(35%), sauce(19%), salt(13%), sharing(12%), pepper(12%), thank(10%), broth(9%), little(9%), instead(9%), garlic(9%), chicken(9%), posting(9%), because(9%), half(8%), served(8%), didn't(8%), bit(7%), flavor(7%), salty(7%), seasoning(7%), cheese(6%), delicious(6%), think(6%), taste(6%), tsp(6%), easy(6%), definitely(6%), well(6%), minutes(6%), dish(5%)
+  일반 리뷰보다 특히 많이 나온 단어 20개 (로그 오즈비): splenda(+6.3), stevia(+4.7), senoritas(+2.7), restrictions(+2.6), papergoddess(+2.6), restricted(+2.2), sodium(+2.2), jerky(+2.1), skim(+2.1), mozza(+1.9), intake(+1.8), facts(+1.8), nasseh(+1.7), bullion(+1.6), zwizzle(+1.6), salty(+1.6), saltiness(+1.6), dracula(+1.6), dietary(+1.5), altogether(+1.5)
+  y = 싱겁다      (45건) 자주 나온 단어: bland, salt, thanks, sauce, broth, little, flavor, didn't, adding, tsp, garlic, half
+  y = 딱 적당     (353건) 자주 나온 단어: thanks, enough, sauce, salty, perfect, delicious, didn't, because, chicken, salt, pepper, tasted
+  y = 여전히 짜다   (158건) 자주 나온 단어: salty, sauce, salt, thanks, bit, taste, because, little, broth, think, water, try
+
+── 설탕 줄임 · 줄였다는 리뷰 15,504건 · 그중 뒤 문장에서 결과를 읽은 리뷰 1,795건 (12%) ──
+  후보 결과 단어 (뒤 문장에 나온 리뷰 비율)
+    dry (퍽퍽)                                 2.3%  (356건)
+    moist (촉촉)                               4.6%  (711건)
+    greasy · oily (기름짐)                      0.8%  (126건)
+    bland (밍밍)                               0.3%  (41건)
+    rich · creamy (풍미)                       2.2%  (339건)
+    flavor · flavorful                       7.1%  (1,105건)
+    sweet (단)                               16.3%  (2,530건)
+    salty (짠)                                0.3%  (48건)
+    texture (식감)                             3.3%  (509건)
+    didn't miss · couldn't tell (차이 없음)      0.6%  (89건)
+  많이 나온 단어 30개: sugar(38%), thanks(32%), cup(15%), instead(15%), sweet(14%), brown(12%), little(9%), half(9%), thank(9%), sharing(9%), posting(8%), taste(8%), because(8%), bit(8%), didn't(7%), think(7%), delicious(7%), butter(6%), well(6%), cream(6%), try(6%), perfect(6%), milk(6%), cinnamon(6%), flavor(6%), minutes(6%), wonderful(5%), easy(5%), vanilla(5%), fat(5%)
+  일반 리뷰보다 특히 많이 나온 단어 20개 (로그 오즈비): granular(+4.4), santa's(+4.1), aspartame(+4.1), pkts(+3.9), molassas(+3.9), sucralose(+3.8), vanillin(+3.8), davinci(+3.8), sweetner(+3.5), sweeteners(+3.4), freddy(+3.3), erythritol(+3.2), cinn(+3.0), skim(+2.9), redi(+2.8), brownsugar(+2.8), hokies(+2.8), pkt(+2.8), diabetics(+2.8), xylitol(+2.7)
+  y = 덜 달다     (52건) 자주 나온 단어: sweet, enough, thanks, sugar, because, little, instead, cup, think, taste, didn't, sweetness
+  y = 딱 적당     (1,284건) 자주 나온 단어: sweet, sugar, thanks, enough, cup, instead, delicious, perfect, tasted, didn't, half, wonderful
+  y = 여전히 달다   (459건) 자주 나온 단어: sweet, sugar, thanks, little, cup, bit, because, half, think, taste, don't, try
+
+── 지방 줄임 · 줄였다는 리뷰 13,860건 · 그중 뒤 문장에서 결과를 읽은 리뷰 1,932건 (14%) ──
+  후보 결과 단어 (뒤 문장에 나온 리뷰 비율)
+    dry (퍽퍽)                                 2.4%  (333건)
+    moist (촉촉)                               4.3%  (600건)
+    greasy · oily (기름짐)                      1.5%  (205건)
+    bland (밍밍)                               0.7%  (97건)
+    rich · creamy (풍미)                       6.0%  (827건)
+    flavor · flavorful                       8.7%  (1,207건)
+    sweet (단)                                4.9%  (676건)
+    salty (짠)                                0.7%  (102건)
+    texture (식감)                             2.6%  (363건)
+    didn't miss · couldn't tell (차이 없음)      0.8%  (111건)
+  많이 나온 단어 30개: thanks(36%), cream(15%), cheese(14%), instead(13%), sharing(11%), little(10%), sugar(10%), fat(9%), thank(9%), didn't(9%), bit(9%), posting(8%), delicious(8%), cup(8%), half(8%), easy(8%), because(8%), think(8%), sauce(8%), well(7%), butter(7%), flavor(7%), milk(6%), served(6%), try(6%), definitely(6%), salt(6%), loved(6%), top(6%), taste(6%)
+  일반 리뷰보다 특히 많이 나온 단어 20개 (로그 오즈비): splenda(+8.3), stevia(+5.1), cookz(+4.0), zany(+4.0), triscuit(+3.9), neufchatel(+2.9), cals(+2.9), kaarin(+2.6), merp'd(+2.6), realtor(+2.6), cinn(+2.4), sacrificed(+2.4), eggbeaters(+2.2), ssc(+2.2), nonfat(+2.1), pts(+2.0), senoritas(+2.0), lighten(+2.0), counted(+1.9), coffeeb(+1.9)
+  y = 질척하다     (185건) 자주 나온 단어: runny, thanks, soggy, little, cream, watery, bit, cheese, didn't, well, think, minutes
+  y = 딱 적당     (1,672건) 자주 나온 단어: thanks, moist, delicious, cream, instead, didn't, tasted, sugar, cheese, little, fat, wonderful
+  y = 퍽퍽하다     (75건) 자주 나온 단어: dry, bit, little, thanks, crumbly, think, cup, butter, milk, after, flavor, texture
+
+라벨 확인 표본 99건 → out/label_check_100.csv
+  '사람 라벨' 칸에 부족 / 적당 / 과함 / 모름 중 하나를 적고 → python 26_outcome_words.py --score out/label_check_100.csv
+  (규칙 라벨 칸은 가리고 채점하면 더 공정함)

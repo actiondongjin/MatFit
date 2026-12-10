@@ -1,0 +1,45 @@
+
+══════════════════════════════════════════════════════════════════════════════
+데모 추천 · 사용자 401320
+══════════════════════════════════════════════════════════════════════════════
+히스토리 (최근 10개):
+  ★★★★   world s best butter cookies
+  ★★     parmesan potato wedges
+  ★★★★★  vegetarian  meatballs
+  ★★★★★  refried beans  crock pot
+  ★★     spicy crock pot chickpeas
+  ★★★    really good vegetarian meatloaf  really
+  ★★★★★  crock pot spinach stuffed pasta shells
+  ★★★    meatless meatloaf
+  ★★★★★  easy egg roll
+  ★★★★★  secretly delicious spinach pie
+조건: 검색 'muffin' · 칼로리 ≤ 667 · 리뷰 3건 이상
+조건 통과 후보 3,464개
+순위: 취향(행동 25%) + λ1.0 × 인기도 · 맛 만족도는 표시용 (기름짐, 촉촉함 · 재료 이웃에서 빌려 온 값)
+
+순위       나트륨     당  kcal    별점    리뷰    맛적당   평균대비     바꾸면 적당  레시피  ← 비슷한 기록
+1     1564mg   21g   664  4.98   202    35%     0.9배          -  bacon lattice tomato muffins  rsc  ← secretly delicious spinach pie
+          대체 제안: bacon → ham (성공 1.00, 5건)
+2      276mg   45g   221  4.87   540    49%     1.3배        68%  crumb topped banana muffins  ← world s best butter cookies
+          대체 제안: butter → olive oil (성공 0.97, 60건)
+3      184mg   42g   256  4.51   570    50%     1.3배        80%  the sweetest blueberry muffins  ← world s best butter cookies
+          대체 제안: butter → olive oil (성공 0.97, 60건)
+4      368mg   68g   489  4.68    76    49%     1.3배        69%  delicious corn muffins  ← cauliflower cheddar fritters
+          대체 제안: butter → olive oil (성공 0.97, 60건)
+5      299mg    1g   152  4.54    67    29%     0.7배          -  scrambled egg muffins  ← cauliflower cheddar fritters
+6      115mg   52g   276  4.80   264    47%     1.2배        56%  the best apple pie muffins ever  ← world s best butter cookies
+          대체 제안: vegetable oil → olive oil (성공 0.88, 8건)
+7      368mg   22g   192  4.52    56    31%     0.8배        25%  jiffy corn muffin mix copycat  ← cauliflower cheddar fritters
+          대체 제안: vegetable oil → olive oil (성공 0.88, 8건)
+8      276mg   66g   384  4.67   182    48%     1.2배        55%  awesome blueberry muffins  ← world s best butter cookies
+          대체 제안: butter → olive oil (성공 0.97, 60건)
+9      184mg   25g   184  4.62   112    42%     1.1배        47%  best ever  and most versatile  muffins  ← 1 1 1 tempura batter
+          대체 제안: vegetable oil → olive oil (성공 0.88, 8건)
+10     391mg    2g   194  4.31    64    40%     1.0배          -  sausage breakfast muffins  oamc  ← cauliflower cheddar fritters
+  맛적당 = 고른 제약의 맛 축에서 '딱 적당' 비율 (전체 평균 39% · 평균대비 1.0배 초과면 평균보다 적당)
+    ※ 리뷰는 맛이 과하거나 부족할 때 주로 언급돼서 '딱 적당' 비율은 원래 낮게 나옴 → 절대값보다 평균대비로 볼 것
+  바꾸면 적당 = 지방 줄임 시 맛이 적당할 확률 (14단계, 라벨 3건 이상 레시피)
+
+(비교) 히스토리 없이 같은 조건 상위 5: the sweetest blueberry muffins / crumb topped banana muffins / banana chocolate chip muffins / the best apple pie muffins ever / bacon lattice tomato muffins  rsc
+
+소요 85초

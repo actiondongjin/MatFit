@@ -1,0 +1,330 @@
+<title>리뷰 JAR 채점기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* layout: 상단 진행 바 · 왼쪽 리뷰 카드 / 오른쪽 축별 JAR 버튼 · 하단 전체 지도 */
+:root{
+  --paper:#F2F1EC; --card:#FBFAF6; --ink:#22201D; --muted:#6E665E; --rule:#DCD8D0; --soft:#E8E5DD;
+  --lo2:#2F6F8F; --lo1:#6FA3BC; --ok:#3F7F6B; --hi1:#D99A1F; --hi2:#B0301C;
+  --mark:#F3E2B3; --focus:#22201D; --onfill:#FFFFFF;
+  --sans:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1B1A18; --card:#24221F; --ink:#ECE8E1; --muted:#A39B91; --rule:#3A3733; --soft:#2E2B27;
+  --lo2:#5C9DBD; --lo1:#8DB9CE; --ok:#5FA58D; --hi1:#E2AE45; --hi2:#DA5A43;
+  --mark:#5A4A22; --focus:#ECE8E1; --onfill:#141311; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1B1A18; --card:#24221F; --ink:#ECE8E1; --muted:#A39B91; --rule:#3A3733; --soft:#2E2B27;
+  --lo2:#5C9DBD; --lo1:#8DB9CE; --ok:#5FA58D; --hi1:#E2AE45; --hi2:#DA5A43;
+  --mark:#5A4A22; --focus:#ECE8E1; --onfill:#141311; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:20px 48px;display:flex;flex-direction:column;gap:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.file{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--hi1);color:var(--onfill)}
+.grow{flex:1}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.prog{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:120px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+.notice{background:var(--card);border:1px dashed var(--rule);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--muted)}
+.notice b{color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;min-width:0}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.rid{font-family:var(--mono)}
+.state{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.state.done{background:var(--ok);color:var(--onfill)}
+.text{font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;max-height:52vh;overflow:auto}
+.text mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.ing{margin-top:16px;display:flex;flex-direction:column;gap:6px}
+.ing label{font-size:13px;font-weight:600}
+.ing input{font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);width:100%}
+.hint{font-size:12px;color:var(--muted)}
+.axes{display:flex;flex-direction:column;gap:2px;padding:10px 12px}
+.axis{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center;padding:7px 8px;border-radius:8px}
+.axis.cur{background:var(--soft)}
+.axis .nm{font-size:14px;font-weight:600}
+.axis .nm small{display:block;font-weight:400;font-size:11px;color:var(--muted);line-height:1.3}
+.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.seg button{border:1px solid var(--rule);background:var(--paper);border-radius:6px;padding:6px 0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;min-height:34px}
+.seg button:hover{border-color:var(--ink)}
+.seg button.on{color:var(--onfill);border-color:transparent}
+.seg button.on[data-v=""]{background:var(--muted)}
+.seg button.on[data-v="-2"]{background:var(--lo2)} .seg button.on[data-v="-1"]{background:var(--lo1)}
+.seg button.on[data-v="0"]{background:var(--ok)} .seg button.on[data-v="1"]{background:var(--hi1)}
+.seg button.on[data-v="2"]{background:var(--hi2)}
+.anch{grid-column:2;display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:-2px}
+.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:4px 8px 8px}
+.scale span{display:inline-flex;align-items:center;gap:5px}
+.scale i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.keys{font-size:12px;color:var(--muted)}
+.keys kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--card)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px}
+.map button{aspect-ratio:1;border:0;border-radius:3px;background:var(--soft);padding:0;max-width:100%}
+.map button.d{background:var(--ok)} .map button.c{outline:2px solid var(--focus);outline-offset:1px}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.02em}
+.out{display:flex;flex-direction:column;gap:8px}
+.out textarea{width:100%;min-height:120px;font-family:var(--mono);font-size:12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);padding:8px}
+.msg{font-size:13px;color:var(--muted);min-height:1.2em}
+.drop{position:relative}
+.drop.over::after{content:"여기에 CSV를 놓으세요";position:absolute;inset:0;display:grid;place-items:center;background:var(--card);border:2px dashed var(--ok);border-radius:12px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap drop" id="drop">
+  <div class="top">
+    <h1>리뷰 JAR 채점기</h1>
+    <span class="file" id="fname">예시 리뷰 3건</span>
+    <span class="tag" id="sampleTag">예시</span>
+    <span class="grow"></span>
+    <label class="btn" for="fileIn">CSV 열기</label>
+    <input id="fileIn" type="file" accept=".csv,text/csv" hidden>
+    <button class="btn primary" id="saveBtn" type="button">CSV 저장</button>
+  </div>
+
+  <div class="prog"><span id="progTxt">0 / 0 완료</span><div class="bar"><i id="progBar"></i></div><span id="pct">0%</span></div>
+
+  <div class="notice" id="intro"><b>gold_A.csv</b>(또는 gold_B.csv)를 <b>CSV 열기</b>로 불러오거나 이 화면에 끌어다 놓으세요. 지금은 사용법을 보여주는 예시 리뷰 3건입니다. 채점 중인 내용은 이 브라우저에 자동으로 임시 저장됩니다.</div>
+  <div class="notice" id="resume" hidden></div>
+
+  <div class="main">
+    <section class="card">
+      <div class="rhead"><span>리뷰 <b id="pos">1</b> / <span id="tot">3</span> · <span class="rid" id="rid"></span></span><span class="state" id="state">미완료</span></div>
+      <div class="text" id="text"></div>
+      <div class="ing">
+        <label for="ingIn">재료 (리뷰에 쓰인 그대로, ;로 구분)</label>
+        <input id="ingIn" type="text" autocomplete="off" placeholder="예: soy sauce;chicken">
+        <span class="hint">노란 표시는 맛·식감 관련 단어입니다. 점수는 리뷰어가 원한 정도에 비해 어땠는지로 고르세요.</span>
+      </div>
+    </section>
+
+    <section class="card axes" id="axes" aria-label="축별 JAR 점수"></section>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <button class="btn primary" id="nextBtn" type="button">완료하고 다음 →</button>
+    <button class="btn" id="skipBtn" type="button">다음 미완료로</button>
+    <span class="keys"><kbd>1</kbd>–<kbd>5</kbd> 점수 (JAR 1~5 = −2~+2) · <kbd>0</kbd> 빈칸 · <kbd>↑</kbd><kbd>↓</kbd> 축 이동 · <kbd>Enter</kbd> 완료하고 다음 · <kbd>←</kbd><kbd>→</kbd> 이동</span>
+  </div>
+
+  <div class="sec">
+    <h2>전체 진행 (초록 = 완료, 눌러서 이동)</h2>
+    <div class="map" id="map"></div>
+  </div>
+
+  <div class="sec out">
+    <h2>저장</h2>
+    <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="onlyDone"> 완료한 리뷰만 저장 (둘이 같은 범위만 채점했을 때)</label>
+    <div class="msg" id="msg" role="status"></div>
+    <div id="fallback" hidden class="out">
+      <span class="hint">이 화면에서 파일 저장이 안 될 때: 아래 내용을 복사해 텍스트 편집기에 붙여넣고 <b>gold_A.csv</b>로 저장하세요(UTF-8).</span>
+      <button class="btn" id="copyBtn" type="button">전체 복사</button>
+      <textarea id="csvOut" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+const ANCH = {
+  "맵기":["너무 안 매움","딱 좋음","너무 매움"], "단맛":["너무 안 닮","딱 좋음","너무 닮"],
+  "짠맛":["너무 싱거움","간이 딱 좋음","너무 짬"], "신맛":["너무 밋밋함","딱 좋음","너무 심"],
+  "쓴맛":["쓴맛 더 원함(드묾)","문제없음","너무 씀"], "기름짐":["너무 담백함","딱 좋음","너무 느끼함"],
+  "체감 난이도":["예상보다 훨씬 쉬움","예상대로","예상보다 훨씬 어려움"],
+  "체감 조리시간":["표기보다 훨씬 빠름","표기대로","표기보다 훨씬 오래"],
+  "촉촉함":["너무 질척함","딱 좋음","너무 퍽퍽함"], "질김":["너무 물컹함","딱 좋음","너무 질김"]
+};
+const KW = /\b(spic(?:y|ier|e|iness)|heat|hot|kick|fiery|peppery|bland|mild|sweet(?:er|ness)?|sugary|sugar|cloying|salt(?:y|ier|iness)?|sodium|briny|under-?seasoned|sour|tart|tangy|acidic|vinegary|bitter(?:ness)?|acrid|burnt|greasy|oily|heavy|rich|fatty|grease|difficult|complicated|tricky|fiddly|easier|harder|easy|time-?consuming|longer|faster|quicker|forever|dry|dried out|crumbly|moist|juicy|soggy|watery|runny|tough|chewy|rubbery|mushy|tender|stringy)\b/gi;
+const VALS = ["", "-2", "-1", "0", "1", "2"];
+const LBL = {"":"빈칸","-2":"−2","-1":"−1","0":"0","1":"+1","2":"+2"};
+
+const SAMPLE = {
+  name: "예시 리뷰 3건", sample: true,
+  header: ["review_id","review","맵기","단맛","짠맛","신맛","쓴맛","기름짐","체감 난이도","체감 조리시간","촉촉함","질김","재료"],
+  rows: [
+    ["900001","Way too salty for us, and the chicken came out dry. Next time I'll use less soy sauce and cook the chicken less.","","","","","","","","","","",""],
+    ["900002","Perfect amount of heat! I added an extra jalapeno and my husband loved it. Took about as long as the recipe said.","","","","","","","","","","",""],
+    ["900003","Not sweet enough for my taste, so I added more honey. The texture was nice and moist.","","","","","","","","","","",""]
+  ]
+};
+
+let D = null, cur = 0, axisCur = 0, done = new Set(), axCols = [], iRev = 1, iId = 0, iIng = -1;
+const $ = id => document.getElementById(id);
+
+function parseCSV(t){
+  if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++){
+    const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ','){ row.push(f); f = ""; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && t[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f !== "" || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.length > 1 || r[0] !== "");
+}
+const esc = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+function toCSV(rows){ return "﻿" + [D.header, ...rows].map(r => r.map(x => esc(x ?? "")).join(",")).join("\r\n") + "\r\n"; }
+function norm(v){ v = String(v ?? "").trim().replace("−","-").replace(/^\+/,""); if (v === "") return ""; const n = Math.round(Number(v)); return (Number.isFinite(n) && n >= -2 && n <= 2) ? String(n) : ""; }
+
+function key(){ return "jar:" + D.name + ":" + D.rows.length; }
+function persist(){ if (D.sample) return; try{ localStorage.setItem(key(), JSON.stringify({rows:D.rows, done:[...done], cur})); }catch(e){} }
+
+function load(data){
+  D = data; cur = 0; axisCur = 0; done = new Set();
+  iRev = D.header.indexOf("review"); iId = D.header.indexOf("review_id"); iIng = D.header.indexOf("재료");
+  axCols = D.header.map((h,i) => i).filter(i => i !== iRev && i !== iId && i !== iIng);
+  D.rows.forEach(r => { while (r.length < D.header.length) r.push(""); axCols.forEach(i => r[i] = norm(r[i])); });
+  D.rows.forEach((r,k) => { if (axCols.some(i => r[i] !== "") || (iIng >= 0 && r[iIng].trim())) done.add(k); });
+  $("fname").textContent = D.name; $("sampleTag").hidden = !D.sample; $("intro").hidden = !D.sample;
+  $("resume").hidden = true;
+  if (!D.sample){
+    try{
+      const s = JSON.parse(localStorage.getItem(key()) || "null");
+      if (s && s.rows && s.rows.length === D.rows.length){
+        const n = s.done.length;
+        $("resume").innerHTML = "이 파일로 채점하던 기록이 있어요 (완료 <b>" + n + "건</b>). ";
+        const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "이어서 하기";
+        b.onclick = () => { D.rows = s.rows; done = new Set(s.done); cur = Math.min(s.cur || 0, D.rows.length - 1); $("resume").hidden = true; render(); };
+        $("resume").append(b); $("resume").hidden = false;
+      }
+    }catch(e){}
+  }
+  buildAxes(); buildMap(); render();
+}
+
+function buildAxes(){
+  const box = $("axes"); box.innerHTML = "";
+  const sc = document.createElement("div"); sc.className = "scale";
+  [["--lo2","−2 너무 부족"],["--lo1","−1 약간 부족"],["--ok","0 딱 좋음"],["--hi1","+1 약간 과함"],["--hi2","+2 너무 과함"]]
+    .forEach(([c,t]) => { const s = document.createElement("span"); s.innerHTML = '<i style="background:var(' + c + ')"></i>' + t; sc.append(s); });
+  box.append(sc);
+  axCols.forEach((ci, a) => {
+    const h = D.header[ci], an = ANCH[h];
+    const row = document.createElement("div"); row.className = "axis"; row.dataset.a = a;
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = h;
+    const seg = document.createElement("div"); seg.className = "seg"; seg.setAttribute("role","radiogroup"); seg.setAttribute("aria-label", h);
+    VALS.forEach(v => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = LBL[v];
+      b.setAttribute("role","radio");
+      b.onclick = () => { axisCur = a; setVal(ci, v); };
+      seg.append(b);
+    });
+    row.append(nm, seg);
+    if (an){ const d = document.createElement("div"); d.className = "anch"; an.forEach(t => { const s = document.createElement("span"); s.textContent = t; d.append(s); }); row.append(d); }
+    row.addEventListener("click", () => { axisCur = a; markAxis(); });
+    box.append(row);
+  });
+}
+
+function buildMap(){
+  const m = $("map"); m.innerHTML = "";
+  D.rows.forEach((r,k) => { const b = document.createElement("button"); b.type = "button"; b.title = "리뷰 " + (k+1); b.setAttribute("aria-label","리뷰 " + (k+1) + "로 이동"); b.onclick = () => go(k); m.append(b); });
+}
+
+function setVal(ci, v){ D.rows[cur][ci] = v; renderAxes(); persist(); }
+
+function renderAxes(){
+  const r = D.rows[cur];
+  document.querySelectorAll("#axes .axis").forEach((row, a) => {
+    const v = r[axCols[a]];
+    row.querySelectorAll("button").forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  });
+  markAxis();
+}
+function markAxis(){ document.querySelectorAll("#axes .axis").forEach((row,a) => row.classList.toggle("cur", a === axisCur)); }
+
+function render(){
+  const r = D.rows[cur];
+  $("pos").textContent = cur + 1; $("tot").textContent = D.rows.length;
+  $("rid").textContent = iId >= 0 ? "id " + r[iId] : "";
+  const t = $("text"); t.textContent = "";
+  const src = iRev >= 0 ? r[iRev] : ""; let last = 0; KW.lastIndex = 0; let m;
+  while ((m = KW.exec(src))){ t.append(src.slice(last, m.index)); const mk = document.createElement("mark"); mk.textContent = m[0]; t.append(mk); last = m.index + m[0].length; }
+  t.append(src.slice(last)); t.scrollTop = 0;
+  $("ingIn").value = iIng >= 0 ? r[iIng] : ""; $("ingIn").disabled = iIng < 0;
+  const isD = done.has(cur); $("state").textContent = isD ? "완료" : "미완료"; $("state").classList.toggle("done", isD);
+  renderAxes();
+  const n = done.size, N = D.rows.length;
+  $("progTxt").textContent = n + " / " + N + " 완료"; $("pct").textContent = Math.round(n / N * 100) + "%"; $("progBar").style.width = (n / N * 100) + "%";
+  $("map").querySelectorAll("button").forEach((b,k) => { b.classList.toggle("d", done.has(k)); b.classList.toggle("c", k === cur); });
+  $("prevBtn").disabled = cur === 0;
+}
+
+function go(k){ cur = Math.max(0, Math.min(D.rows.length - 1, k)); axisCur = 0; render(); persist(); }
+function next(){ done.add(cur); persist(); if (cur < D.rows.length - 1) go(cur + 1); else { render(); $("msg").textContent = "마지막 리뷰입니다. 다 끝났으면 CSV 저장을 누르세요."; } }
+function nextTodo(){ for (let k = 1; k <= D.rows.length; k++){ const j = (cur + k) % D.rows.length; if (!done.has(j)) return go(j); } $("msg").textContent = "미완료 리뷰가 없습니다."; }
+
+$("ingIn").addEventListener("input", e => { if (iIng >= 0){ D.rows[cur][iIng] = e.target.value; persist(); } });
+$("ingIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); next(); } });
+$("prevBtn").onclick = () => go(cur - 1);
+$("nextBtn").onclick = next;
+$("skipBtn").onclick = nextTodo;
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[1-5]$/.test(e.key)){ setVal(axCols[axisCur], String(Number(e.key) - 3)); if (axisCur < axCols.length - 1) { axisCur++; markAxis(); } e.preventDefault(); }
+  else if (e.key === "0" || e.key === "Backspace"){ setVal(axCols[axisCur], ""); e.preventDefault(); }
+  else if (e.key === "ArrowDown"){ axisCur = Math.min(axCols.length - 1, axisCur + 1); markAxis(); e.preventDefault(); }
+  else if (e.key === "ArrowUp"){ axisCur = Math.max(0, axisCur - 1); markAxis(); e.preventDefault(); }
+  else if (e.key === "Enter"){ next(); e.preventDefault(); }
+  else if (e.key === "ArrowRight"){ go(cur + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft"){ go(cur - 1); e.preventDefault(); }
+});
+
+function readFile(f){
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const rows = parseCSV(String(fr.result));
+    if (rows.length < 2 || !rows[0].includes("review")){ $("msg").textContent = "열 이름에 review 가 있는 CSV가 아닙니다. 07_gold.py make 로 만든 gold_A.csv 또는 gold_B.csv 를 열어주세요."; return; }
+    $("msg").textContent = ""; $("fallback").hidden = true;
+    load({ name: f.name, sample: false, header: rows[0].map(h => h.trim()), rows: rows.slice(1) });
+  };
+  fr.onerror = () => { $("msg").textContent = "파일을 읽지 못했습니다. 다시 열어주세요."; };
+  fr.readAsText(f, "utf-8");
+}
+$("fileIn").addEventListener("change", e => { readFile(e.target.files[0]); e.target.value = ""; });
+const drop = $("drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", e => { if (e.target === drop) drop.classList.remove("over"); });
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); });
+
+let dl = null;
+(async () => { try{ dl = await window.claude?.use?.("downloads"); }catch(e){ dl = null; } })();
+
+$("saveBtn").onclick = async () => {
+  const only = $("onlyDone").checked;
+  const rows = only ? D.rows.filter((r,k) => done.has(k)) : D.rows;
+  const csv = toCSV(rows);
+  const name = D.sample ? "gold_example.csv" : D.name;
+  const left = D.rows.length - done.size;
+  const warn = (!only && left > 0) ? " 미완료 " + left + "건은 빈칸(언급 없음)으로 저장됐어요." : "";
+  if (dl){
+    try{ await dl.save({ filename: name, data: csv }); $("msg").textContent = name + " (" + rows.length + "건) 저장을 요청했어요." + warn; $("fallback").hidden = true; return; }
+    catch(err){ if (err && err.code === "declined"){ $("msg").textContent = "저장을 취소했어요."; return; } }
+  }
+  $("csvOut").value = csv.slice(1); $("fallback").hidden = false;
+  $("msg").textContent = "이 화면에서는 파일로 바로 저장할 수 없어요. 아래 내용을 복사해서 저장하세요." + warn;
+};
+$("copyBtn").onclick = async () => {
+  const ta = $("csvOut");
+  try{ await navigator.clipboard.writeText(ta.value); $("msg").textContent = "복사했어요. 텍스트 편집기에 붙여넣고 " + (D.sample ? "CSV" : D.name) + "로 저장하세요."; }
+  catch(e){ ta.focus(); ta.select(); $("msg").textContent = "내용을 선택해 두었어요. Cmd+C로 복사하세요."; }
+};
+
+load(structuredClone(SAMPLE));
+</script>
