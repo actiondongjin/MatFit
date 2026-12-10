@@ -30,7 +30,7 @@ Food.com 리뷰에는 "소금을 반만 넣었더니 딱 좋았다", "설탕을 
 | 맛 변화 예측 macro-F1 (최종, 입력 36개) | **0.422** (소금 0.448 · 설탕 0.410 · 지방 0.409, 무작위 0.333) |
 | 기대효과 (같은 메뉴 20개, 인기순 대비 한 끼 평균) | 나트륨 677 → 79mg, 당류 23 → 7g, 평균 별점 차이 0.05 이내 |
 
-자세한 방법과 결과는 [최종보고서](docs/)와 `out/*.txt`에 있습니다.
+단계별 상세 결과는 `out/*.txt`에 있습니다.
 
 ## 3. 데이터셋
 
@@ -179,7 +179,7 @@ MatFit/
 ├── data/                 # 원본 데이터 (직접 다운로드, data/README.md 참고)
 ├── out/                  # 실행 결과 (요약 · 그림만 커밋)
 ├── web/index.html        # 웹 서비스 화면
-├── docs/                 # 보고서 · 발표자료 · README 이미지
+├── docs/images/          # README 이미지
 ├── 01_filter.py … 29_taste_check.py
 ├── web_server.py         # 웹 서비스 서버
 ├── config.py, jar.py, ing_canon.py, ai_helper.py
@@ -188,15 +188,7 @@ MatFit/
 └── .env.example
 ```
 
-## 8. 문서
-
-`docs/` 폴더에 다음 문서를 둡니다.
-
-- 최종보고서 (`26-2_캡스톤디자인-최종보고서_우새봄`)
-- 결과보고서 (`데이터분석캡스톤디자인03결과보고서_맛핏_우새봄`)
-- 최종 발표자료 (`맛핏_최종발표자료.pptx`) · 발표 영상 링크
-
-## 9. 참고문헌
+## 8. 참고문헌
 
 - B. P. Majumder, S. Li, J. Ni, J. McAuley, “Generating Personalized Recipes from Historical User Preferences,” EMNLP-IJCNLP, 2019.
 - C. Trattner, D. Elsweiler, “Food Recommender Systems: Important Contributions, Challenges and Future Research Directions,” arXiv:1711.02760, 2017.
@@ -207,7 +199,7 @@ MatFit/
 - L. Breiman, “Random Forests,” Machine Learning, 45, 2001.
 - S. M. Lundberg, S.-I. Lee, “A Unified Approach to Interpreting Model Predictions,” NeurIPS, 2017.
 
-## 10. 라이선스
+## 9. 라이선스
 
 - **코드**: 이 저장소의 소스 코드는 교육 목적으로 공개합니다. (라이선스를 정한 뒤 `LICENSE` 파일을 추가하세요.)
 - **데이터**: Food.com 데이터의 권리는 원저작자에게 있으며(Kaggle 표기: *Data files © Original Authors*), 이 저장소는 원본 데이터를 재배포하지 않습니다.
