@@ -92,7 +92,7 @@ data/
 Python 3.10 이상을 권장합니다.
 
 ```bash
-git clone https://github.com/<계정>/MatFit.git
+git clone https://github.com/actiondongjin/MatFit.git
 cd MatFit
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
