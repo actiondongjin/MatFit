@@ -99,32 +99,90 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-LLM 라벨링(`02_label.py --mode llm`, `07_gold.py`, `08_teacher.py`)과 AI 도우미(`ai_helper.py`)는 선택 기능입니다. 사용하려면 `.env.example`을 복사해 `.env`를 만들고 API 키를 넣어 주세요. 키가 없어도 최종 웹 서비스는 규칙 기반으로 동작합니다.
+> **모든 명령은 저장소 최상위 폴더(이 README가 있는 곳)에서 실행합니다.** 스크립트가 `data/`와 `out/`을 상대 경로로 읽고 씁니다.
+
+### API 키 (선택)
+
+LLM 라벨링(`02_label.py --mode llm`, `08_teacher.py`)과 AI 도우미(`ai_helper.py`)에만 OpenAI API 키가 필요합니다. 사용하려면 `.env.example`을 복사해 `.env`를 만들고 키를 넣어 주세요.
 
 ```bash
-cp .env.example .env    # .env는 .gitignore에 포함되어 커밋되지 않음
+cp .env.example .env    # Windows: copy .env.example .env   (.env는 커밋되지 않음)
 ```
 
-### 빠른 시작: 웹 서비스 실행
+키가 없어도 웹 서비스와 모든 분석은 규칙 기반으로 동작합니다. 키가 있으면 웹 화면에 레시피 한글 이름 · 소개 · 조리 단계 번역 · 음식 이미지가 추가됩니다.
 
-원본 데이터를 `data/`에 넣은 뒤, 웹 서비스에 필요한 결과만 만들고 서버를 실행합니다.
+## 5. 실행 방법
+
+### 5.1 빠른 시작: 웹 서비스 실행
+
+원본 데이터를 `data/`에 넣은 뒤([3. 데이터셋](#3-데이터셋)), 웹 서비스에 필요한 결과만 만들고 서버를 실행합니다.
 
 ```bash
-python 01_filter.py              # 맛·식감·대체를 언급한 리뷰 추출  → out/reviews.csv
-python 02_label.py --mode rule   # JAR 척도 맛 라벨링               → out/labeled_rule.csv
-python 13_w2v_recommend.py       # Word2Vec 벡터 학습 · 추천 평가    → out/recipe_vecs.npz
-python 14_taste_change.py        # 맛 변화 예측                      → out/taste_change_risk.csv
-python 15_substitute.py          # 대체 재료 성공률                  → out/substitute_pairs.csv
+python 01_filter.py              # 맛·식감·대체를 언급한 리뷰 추출   → out/reviews.csv, out/stats.txt
+python 02_label.py --mode rule   # JAR 척도 맛 라벨링                → out/labeled_rule.csv
+python 13_w2v_recommend.py       # Word2Vec 벡터 학습 · 추천 평가 (약 5분) → out/recipe_vecs.npz
+python 14_taste_change.py        # 맛 변화 예측 (약 1분)              → out/taste_change_risk.csv, out/tc_data_*.npz
+python 15_substitute.py          # 대체 재료 성공률                   → out/substitute_pairs.csv
 
-python web_server.py             # http://localhost:8000 (데이터 로딩 30초~1분 후 브라우저가 열림)
+python web_server.py             # 데이터 로딩(30초~1분) 후 브라우저에서 http://localhost:8000 이 열림
 python web_server.py --port 8100 --no-browser   # 포트 변경 · 브라우저 자동 실행 끔
 ```
 
-웹 서버는 파이썬 표준 라이브러리 HTTP 서버와 `web/index.html` 한 장으로 동작하며, 추가 웹 프레임워크가 필요 없습니다.
+- 위 다섯 단계는 이 순서대로 실행합니다. 14단계는 13단계의 `recipe_vecs.npz`로 재료 벡터 특징을, 15단계는 13단계의 재료 Word2Vec 모델로 대체 후보를 만들기 때문에 13단계 다음에 실행해야 보고서와 같은 결과가 나옵니다.
+- 웹 서버는 `recipe_vecs.npz`가 없으면 실행되지 않습니다. `taste_change_risk.csv`와 `substitute_pairs.csv`가 없으면 각각 ‘바꿔서 만들기’ 예측과 대체 제안만 빠지고 나머지는 동작합니다.
+- 웹 서버는 파이썬 표준 라이브러리 HTTP 서버와 `web/index.html` 한 장으로 동작하며, 추가 웹 프레임워크가 필요 없습니다.
+- 메모리가 부족하면 `python 02_label.py --mode rule --workers 2 --chunk 10000`처럼 코어 수와 청크 크기를 줄이세요.
 
-## 5. 전체 분석 파이프라인
+### 5.2 전체 분석 재현
 
-스크립트는 번호 순서대로 실행합니다. 번호가 빠진 단계(09, 10, 20)는 중간에 폐기한 실험입니다.
+보고서의 모든 결과를 다시 만들려면 아래 순서로 실행합니다. 5.1의 01 · 02 · 13 · 14 · 15를 먼저 실행한 뒤 이어서 실행하면 됩니다.
+
+```bash
+# 탐색적 분석
+python 03_fit.py                 # 레시피 맛 강도 · 사용자 기준선 분리
+python 04_diagnose.py            # 속성별 신호 진단 (ICC)
+python 05_substitution.py        # 대체 쌍별 성공률
+python 06_sub_rating.py          # 별점으로 본 대체 효과
+python 11_penalty.py             # JAR 페널티 분석
+python 12_target_check.py        # 저염식 가설 H1~H5 검증
+
+# 추천 실험 (13 이후)
+python 16_experiments.py         # 베이스라인(인기·별점·ItemKNN·PureSVD) 비교, 전체 순위 평가 (약 25분)
+python 17_experiments2.py        # λ · 혼합 비율 조정(조정용 절반), 보고용 절반 검증, 맛 만족도 보정 (약 10분)
+python 18_experiments3.py        # 식이 제약 언급 사용자에게 맛 정보가 중요한지 검증 (약 10분)
+python 19_effect.py              # 기대효과 (인기순 대비 감소율)
+
+# 맛 변화 예측 실험 (14 이후)
+python 21_taste_tune.py          # 하이퍼파라미터 튜닝 · 순서형 로지스틱 계수
+python 22_taste_models.py        # 분류 모델 6종 비교
+python 23_taste_shap.py          # SHAP 해석 (21 · 22 결과 사용)
+python 24_taste_extra.py         # 판정 가중치 · 학습 곡선 · 특징 묶음 제거 (22 결과 사용)
+python 25_taste_final.py         # X·y 재정의, 감량 방법 · 작성자 입맛 특징 (약 7분)
+python 26_outcome_words.py       # 정답 단어 빈도
+python 27_taste_text.py          # 리뷰 글 TF-IDF 특징
+python 28_taste_best.py          # 최종 모델 (입력 36개) (약 6분)
+python 29_taste_check.py         # 작성자 입맛 · 감량 방법별 통계 검정
+```
+
+빠르게 동작만 확인하려면 일부 데이터로 실행할 수 있습니다: `01_filter.py --nrows 50000`, `13_w2v_recommend.py --nrows 50000`, `21`·`22`·`24`·`28` 단계의 `--quick`. 이때 수치는 보고서와 달라집니다.
+
+괄호 안 시간은 결과 파일에 기록된 실행 시간이며, 컴퓨터 사양에 따라 달라집니다.
+
+### 5.3 사람 정답으로 라벨링 비교 (선택, API 키 필요)
+
+라벨링 방법 비교(규칙 · LLM zero-shot · LLM few-shot)는 사람이 직접 채점한 정답이 필요합니다. 채점 시트에는 리뷰 원문이 들어 있어 저장소에 포함하지 않았으므로, 재현하려면 다시 채점해야 합니다.
+
+```bash
+python 07_gold.py make --n 300                       # 채점 시트 out/gold_A.csv, out/gold_B.csv 생성
+#   → 두 사람이 jar_grader.html(브라우저에서 열기)로 각자 채점
+python 08_teacher.py --ids-from out/gold_A.csv --out out/teacher_gold.csv                  # zero-shot
+python 08_teacher.py --ids-from out/gold_A.csv --fewshot 10 --out out/teacher_gold_fs10.csv # few-shot
+python 07_gold.py score                              # 일치도 · 정확도 비교 → out/compare.txt
+```
+
+### 5.4 스크립트별 역할
+
+번호가 빠진 단계(09, 10, 20)는 중간에 폐기한 실험입니다.
 
 | 단계 | 스크립트 | 하는 일 | 주요 출력 (`out/`) |
 |---|---|---|---|
@@ -134,14 +192,14 @@ python web_server.py --port 8100 --no-browser   # 포트 변경 · 브라우저 
 | | `04_diagnose.py` | 속성별 신호 진단 (ICC) | `diagnose.txt`, `fig_icc.png` |
 | | `05_substitution.py` | 대체 쌍별 성공률 · 리뷰어 낙관 편향 | `substitution_pairs.csv` |
 | | `06_sub_rating.py` | 별점으로 본 대체 효과 (선택 편향 보정) | `sub_rating.txt` |
-| | `07_gold.py`, `08_teacher.py` | 사람 정답 297건으로 규칙·LLM 라벨링 비교 (API 키 필요) | `compare.txt` |
+| | `07_gold.py`, `08_teacher.py` | 사람 정답으로 규칙 · LLM 라벨링 비교 (5.3) | `compare.txt` |
 | | `11_penalty.py` | JAR 페널티 분석 (맛 불만별 별점 감점) | `penalty.txt`, `fig_penalty.png` |
-| | `12_target_check.py` | 식이 제약별 공급·수요·문제·해결 가설 검증 | `target_check.txt`, `target_by_decile.csv` |
+| | `12_target_check.py` | 식이 제약별 공급 · 수요 · 문제 · 해결 가설 검증 | `target_check.txt`, `target_by_decile.csv` |
 | 추천 | `13_w2v_recommend.py` | Word2Vec 재료 벡터 + Item2Vec 행동 벡터, Hit@10 평가 | `recipe_vecs.npz`, `w2v_eval.txt` |
 | 예측 | `14_taste_change.py` | 감량 리뷰 추출, 맛 변화 예측 데이터 생성 | `tc_data_*.npz`, `taste_change_risk.csv` |
 | 대체 | `15_substitute.py` | 대체 재료 추천 (윌슨 하한 + 재료 벡터) | `substitute_pairs.csv`, `substitutes.txt` |
-| 추천 실험 | `16`·`17`·`18_experiments*.py` | 베이스라인 비교, 인기도 결합(λ) 조정, 맛 정보의 효과 검증 | `experiments*.txt` |
-| 기대효과 | `19_effect.py` | 같은 메뉴에서 인기순 대비 나트륨·당류·칼로리 감소 | `effect.txt`, `effect.csv` |
+| 추천 실험 | `16`·`17`·`18_experiments*.py` | 베이스라인 비교, 인기도 결합(λ) 조정, 맛 정보의 효과 검증 | `experiments*.txt`, `taste_smoothed.csv` |
+| 기대효과 | `19_effect.py` | 같은 메뉴에서 인기순 대비 나트륨 · 당류 · 칼로리 감소 | `effect.txt`, `effect.csv` |
 | 예측 실험 | `21_taste_tune.py` | 하이퍼파라미터 튜닝, 순서형 로지스틱 계수 해석 | `taste_tune.txt` |
 | | `22_taste_models.py` | 분류 모델 6종 비교 → 랜덤 포레스트 선정 | `taste_models.txt`, `fig_taste_models.png` |
 | | `23_taste_shap.py` | SHAP 해석 | `taste_shap.txt`, `fig_shap_*.png` |
@@ -153,7 +211,31 @@ python web_server.py --port 8100 --no-browser   # 포트 변경 · 브라우저 
 | | `29_taste_check.py` | 작성자 입맛 · 감량 방법별 결과 통계 검정 | `taste_check.txt` |
 
 공통 모듈: `config.py`(속성 정의), `jar.py`(JAR 척도), `ing_canon.py`(재료 이름 통일), `ai_helper.py`(선택 AI 기능)
-이전 데모: `app.py`, `demo_app.py` (Streamlit, `streamlit run app.py`) · 채점 도구: `jar_grader.html`
+
+### 5.5 주요 결과가 기록된 파일
+
+| 결과 | 파일 |
+|---|---|
+| 추천 Hit@10 · NDCG@10 (평가 사용자 5,000명) | `out/w2v_eval.txt` |
+| 보고용 2,500명 유의성 검정, PureSVD 비교 | `out/experiments2.txt`, `out/experiments.txt` |
+| JAR 페널티 (싱겁다 감점 1.28점 등) | `out/penalty.txt` |
+| 저염식 가설 검증, 나트륨 10분위 | `out/target_check.txt` |
+| 라벨링 방법 비교 (가중 κ) | `out/compare.txt` |
+| 분류 모델 6종 비교, ECE | `out/taste_models.txt` |
+| 최종 모델 macro-F1 0.422, 클래스별 F1 | `out/taste_best.txt` |
+| SHAP 해석 | `out/taste_shap.txt`, `out/fig_shap_*.png` |
+| 감량 방법 · 작성자 입맛별 결과 | `out/taste_check.txt`, `out/taste_final.txt` |
+| 대체 재료 순위 | `out/substitutes.txt` |
+| 기대효과 (나트륨 677 → 79mg 등) | `out/effect.txt` |
+
+### 5.6 이전 데모 (참고)
+
+최종 서비스는 `web_server.py`이며, 아래는 개발 중 사용한 Streamlit 데모입니다.
+
+```bash
+python -m streamlit run app.py        # 분석 결과 대시보드 (03~06, 11 결과 사용)
+python -m streamlit run demo_app.py   # 이전 추천 데모 (13 · 14 · 15 결과, 17 결과가 있으면 사용)
+```
 
 ## 6. 사용 설명서 (웹 서비스)
 
